@@ -1,0 +1,9 @@
+target/
+*.class
+*.jar
+*.log
+.DS_Store
+uploads/
+templates/
+watch_folder/
+rag_service/__pycache__/

@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  rag_service:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - MODEL_CHAT=llama3.2:latest
+      - MODEL_EMBED=nomic-embed-text
+      - OLLAMA_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

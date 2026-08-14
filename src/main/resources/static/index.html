@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Development Document Environment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-brand { font-weight: bold; letter-spacing: 0.5px; }
+        .sidebar { background: #1e293b; color: #fff; min-height: calc(100vh - 56px); }
+        .sidebar .nav-link { color: #cbd5e1; border-radius: 6px; margin: 4px 10px; }
+        .sidebar .nav-link.active, .sidebar .nav-link:hover { background: #334155; color: #fff; }
+        .card { border: none; border-radius: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .phase-card { border-left: 5px solid #2563eb; }
+        .badge-status { font-size: 0.85rem; padding: 6px 12px; }
+        .section-frame { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .agent-badge { background-color: #0f172a; color: #38bdf8; font-family: monospace; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#"><i class="fa-solid fa-diagram-project text-primary me-2"></i>Software Development Document Environment</a>
+        <div class="d-flex align-items-center">
+            <span class="text-light me-3" id="userInfo"><i class="fa-solid fa-user-circle me-1"></i> Logged in as: <strong id="currentUsername">Maker User</strong> (<span id="currentUserRole">ROLE_MAKER</span>)</span>
+            <button class="btn btn-outline-light btn-sm" onclick="showLoginModal()"><i class="fa-solid fa-key me-1"></i> Switch User / Login</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-md-2 sidebar p-0">
+            <div class="p-3 fs-6 fw-bold text-uppercase text-secondary border-bottom border-secondary">Navigation</div>
+            <ul class="nav flex-column mt-2">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" onclick="showTab('phasesTab')"><i class="fa-solid fa-layer-group me-2"></i>SDM 7 Phases</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTab('uploadTab')"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Submit Document</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTab('makerCheckerTab')"><i class="fa-solid fa-clipboard-check me-2"></i>Maker & Checker Flow</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTab('reportsTab')"><i class="fa-solid fa-chart-column me-2"></i>Online / PDF Reports</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTab('ragTab')"><i class="fa-solid fa-brain me-2"></i>AI RAG & Recommendations</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-warning" href="#" onclick="showTab('adminTab')"><i class="fa-solid fa-user-gear me-2"></i>Admin Panel</a>
+                </li>
+                <li class="nav-item mt-3">
+                    <a class="nav-link text-info" href="/swagger-ui.html" target="_blank"><i class="fa-solid fa-code me-2"></i>Swagger API Docs</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="col-md-10 p-4">
+
+            <!-- TAB 1: SDM 7 PHASES -->
+            <div id="phasesTab" class="tab-content-item">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4><i class="fa-solid fa-layer-group text-primary me-2"></i>SDM Phases & Deliverables Matrix</h4>
+                    <div>
+                        <a href="/api/documents/template/excel" class="btn btn-outline-success btn-sm me-2"><i class="fa-solid fa-file-excel me-1"></i>Excel Template</a>
+                        <a href="/api/documents/template/word" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-file-word me-1"></i>Word Template</a>
+                    </div>
+                </div>
+
+                <!-- Phase Pills -->
+                <ul class="nav nav-pills mb-3" id="phasePills">
+                    <li class="nav-item"><button class="nav-link active" onclick="loadPhase(1)">Phase 1 (P101)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(2)">Phase 2 (P201..204)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(3)">Phase 3 (P301..304)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(4)">Phase 4 (P401..402)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(5)">Phase 5 (P501..503)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(6)">Phase 6 (P601..603)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(7)">Phase 7 (P701..702)</button></li>
+                </ul>
+
+                <div id="phaseDocumentsList">
+                    <div class="text-center py-5 text-muted"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><p class="mt-2">Loading phase deliverables...</p></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: SUBMIT DOCUMENT -->
+            <div id="uploadTab" class="tab-content-item d-none">
+                <h4 class="mb-3"><i class="fa-solid fa-cloud-arrow-up text-primary me-2"></i>Submit Document (Maker Action)</h4>
+                <div class="card p-4">
+                    <form id="uploadForm">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Application Code (3-char)</label>
+                                <input type="text" class="form-length form-control" id="uploadAppCode" value="SDM" maxlength="3" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Deliverable Code / ID</label>
+                                <select class="form-select" id="uploadDocIdCode" required>
+                                    <option value="P101">P101 - System Concept Statement</option>
+                                    <option value="P201">P201 - Requirements Management Plan</option>
+                                    <option value="P202">P202 - Business Requirements Document</option>
+                                    <option value="P203">P203 - System Requirements Specification</option>
+                                    <option value="P204">P204 - Software Requirements Specification</option>
+                                    <option value="P301">P301 - System Design Document</option>
+                                    <option value="P302">P302 - Software Design Document</option>
+                                    <option value="P303">P303 - Database Design Document</option>
+                                    <option value="P304">P304 - Interface Control Document</option>
+                                    <option value="P401">P401 - Unit Test Plan & Results</option>
+                                    <option value="P402">P402 - Source Code & Build Doc</option>
+                                    <option value="P501">P501 - Integration Test Plan & Results</option>
+                                    <option value="P502">P502 - System Test Plan & Results</option>
+                                    <option value="P503">P503 - UAT Plan & Sign-off</option>
+                                    <option value="P601">P601 - Deployment Plan</option>
+                                    <option value="P602">P602 - Operations & Maint Manual</option>
+                                    <option value="P603">P603 - User Training Doc</option>
+                                    <option value="P701">P701 - Post-Impl Review Report</option>
+                                    <option value="P702">P702 - Maintenance & Support Plan</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Version Number</label>
+                                <input type="text" class="form-control" id="uploadVersion" value="1.0">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Document Code</label>
+                                <input type="text" class="form-control" id="uploadDocCode" placeholder="Auto-generated if empty">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">Configurable Description</label>
+                                <textarea class="form-control" id="uploadDescription" rows="2" placeholder="Enter document submission summary..."></textarea>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">Document File (Excel, Word, PPT, XML, PDF)</label>
+                                <input type="file" class="form-control" id="uploadFile" required>
+                            </div>
+                            <div class="col-md-12">
+                                <button type="button" class="btn btn-primary" onclick="submitDocument()"><i class="fa-solid fa-paper-plane me-1"></i>Submit for Approval</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 3: MAKER & CHECKER FLOW -->
+            <div id="makerCheckerTab" class="tab-content-item d-none">
+                <h4 class="mb-3"><i class="fa-solid fa-clipboard-check text-primary me-2"></i>Maker & Checker Document Submissions</h4>
+                <div class="card p-3">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>App Code</th>
+                                    <th>Doc ID</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Maker</th>
+                                    <th>Checker</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="makerCheckerTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: REPORTS -->
+            <div id="reportsTab" class="tab-content-item d-none">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4><i class="fa-solid fa-chart-column text-primary me-2"></i>Approval Reports & Online Viewer</h4>
+                    <div>
+                        <a href="/api/reports/pdf" class="btn btn-danger btn-sm me-2"><i class="fa-solid fa-file-pdf me-1"></i>Download PDF Report</a>
+                        <a href="/api/reports/excel" class="btn btn-success btn-sm"><i class="fa-solid fa-file-excel me-1"></i>Download Excel Report</a>
+                    </div>
+                </div>
+                <div class="card p-3">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>App Code</th>
+                                    <th>Doc ID</th>
+                                    <th>Phase</th>
+                                    <th>Deliverable Title</th>
+                                    <th>Status</th>
+                                    <th>Maker</th>
+                                    <th>Approver (Checker)</th>
+                                    <th>Uploaded At</th>
+                                    <th>Approved At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="onlineReportTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: AI LLM RAG RECOMMENDATIONS -->
+            <div id="ragTab" class="tab-content-item d-none">
+                <h4 class="mb-3"><i class="fa-solid fa-brain text-primary me-2"></i>AI LLM RAG Multi-Agent Recommendations</h4>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card p-3">
+                            <h6>Select Processed Document</h6>
+                            <select class="form-select mb-3" id="ragDocumentSelect" onchange="runRagRecommendation()">
+                                <option value="">-- Choose Document --</option>
+                            </select>
+                            <div class="alert alert-info small mb-0">
+                                <strong>Models Configured:</strong><br>
+                                Chat: <code>llama3.2:latest</code><br>
+                                Embeddings: <code>nomic-embed-text</code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card p-3" id="ragResultsCard">
+                            <div class="text-muted text-center py-4"><i class="fa-solid fa-robot fa-2x mb-2"></i><p>Select a document to run AI Multi-Agent evaluation.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: ADMIN PANEL -->
+            <div id="adminTab" class="tab-content-item d-none">
+                <h4 class="mb-3 text-danger"><i class="fa-solid fa-user-gear me-2"></i>Admin Management & System Configurations</h4>
+
+                <div class="row g-3">
+                    <!-- User Maintenance -->
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="border-bottom pb-2"><i class="fa-solid fa-users me-2"></i>User Maintenance</h5>
+                            <button class="btn btn-sm btn-outline-primary mb-3" onclick="showCreateUserModal()"><i class="fa-solid fa-user-plus me-1"></i>Create New User</button>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersTableBody">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Config & Toggles -->
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="border-bottom pb-2"><i class="fa-solid fa-sliders me-2"></i>System Toggles & Authentication Config</h5>
+                            <form id="configForm">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="toggleLdap" onchange="updateSystemConfig()">
+                                    <label class="form-check-label fw-bold">LDAP Active Directory Integration</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="toggleSms" onchange="updateSystemConfig()">
+                                    <label class="form-check-label fw-bold">SMS Verification (Demo Switch)</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="toggleEmail" onchange="updateSystemConfig()">
+                                    <label class="form-check-label fw-bold">Email Verification (Demo Switch)</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="toggleApprover" onchange="updateSystemConfig()">
+                                    <label class="form-check-label fw-bold">Approver Email / SMS Alerts</label>
+                                </div>
+                            </form>
+                            <hr>
+                            <h6>Document Template Upload (Admin Only)</h6>
+                            <form id="templateUploadForm">
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="tplName" placeholder="Template Name" required>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <input type="number" class="form-control form-control-sm" id="tplPhase" placeholder="Phase (1..7)" min="1" max="7" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="text" class="form-control form-control-sm" id="tplDocId" placeholder="Doc ID (P101)" required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="file" class="form-control form-control-sm" id="tplFile" required>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-success" onclick="uploadAdminTemplate()"><i class="fa-solid fa-upload me-1"></i>Upload Template</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Login / Switch User -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-light">
+                <h5 class="modal-title"><i class="fa-solid fa-key me-2"></i>User Login</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="loginUsername" value="maker">
+                        <div class="form-text">Defaults: <code>admin</code>, <code>maker</code>, or <code>checker</code></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" value="maker123">
+                        <div class="form-text">Passwords: <code>admin123</code>, <code>maker123</code>, <code>checker123</code></div>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100" onclick="performLogin()">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Preview Document -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-light">
+                <h5 class="modal-title" id="previewModalTitle">Document Preview</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="previewModalBody">
+                <!-- Dynamic Sections -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let currentUser = { username: "maker", role: "ROLE_MAKER" };
+    let currentPhase = 1;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadPhase(1);
+        loadAuthConfig();
+        loadMakerCheckerTable();
+        loadReports();
+        loadAdminUsers();
+        loadRagDocOptions();
+    });
+
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content-item').forEach(el => el.classList.add('d-none'));
+        document.getElementById(tabId).classList.remove('d-none');
+        document.querySelectorAll('.sidebar .nav-link').forEach(el => el.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        if (tabId === 'makerCheckerTab') loadMakerCheckerTable();
+        if (tabId === 'reportsTab') loadReports();
+        if (tabId === 'adminTab') loadAdminUsers();
+        if (tabId === 'ragTab') loadRagDocOptions();
+    }
+
+    function showLoginModal() {
+        new bootstrap.Modal(document.getElementById('loginModal')).show();
+    }
+
+    async function performLogin() {
+        const u = document.getElementById('loginUsername').value;
+        const p = document.getElementById('loginPassword').value;
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                currentUser = { username: data.username, role: data.role };
+                document.getElementById('currentUsername').innerText = data.fullName || data.username;
+                document.getElementById('currentUserRole').innerText = data.role;
+                bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+                alert('Logged in successfully as ' + currentUser.username);
+            } else {
+                alert('Login failed: ' + (data.error || 'Invalid credentials'));
+            }
+        } catch (e) {
+            alert('Error logging in: ' + e.message);
+        }
+    }
+
+    async function loadPhase(phaseNum) {
+        currentPhase = phaseNum;
+        const container = document.getElementById('phaseDocumentsList');
+        container.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Loading Phase ' + phaseNum + ' deliverables...</div>';
+
+        try {
+            const res = await fetch('/api/documents/phase/' + phaseNum);
+            const docs = await res.json();
+
+            if (docs.length === 0) {
+                container.innerHTML = `<div class="alert alert-secondary">No documents uploaded for Phase ${phaseNum} yet. Click "Submit Document" to upload a deliverable.</div>`;
+                return;
+            }
+
+            let html = '';
+            docs.forEach(doc => {
+                html += `
+                    <div class="card phase-card mb-3 p-3">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                            <div>
+                                <h5 class="mb-0 text-primary">${doc.docIdCode}: ${doc.deliverableTitle}</h5>
+                                <small class="text-muted">App Code: <strong>${doc.appCode}</strong> | Doc Code: <strong>${doc.docCode || 'N/A'}</strong> | Version: <strong>${doc.versionNum}</strong></small>
+                            </div>
+                            <div>
+                                <span class="badge bg-${getStatusBadgeColor(doc.status)} badge-status">${doc.status}</span>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-2"><strong>Description:</strong> ${doc.description || 'No description provided.'}</p>
+                        <h6>Document Sections & Tabbed Details:</h6>
+                        <div class="row g-2">
+                `;
+
+                if (doc.sections && doc.sections.length > 0) {
+                    doc.sections.forEach(sec => {
+                        html += `
+                            <div class="col-md-6">
+                                <div class="section-frame">
+                                    <strong>${sec.sectionOrder}. ${sec.sectionTitle}</strong>
+                                    <p class="small text-muted mb-0 mt-1">${sec.sectionContent ? sec.sectionContent.substring(0, 150) + '...' : 'No content'}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html += `<div class="col-12"><small class="text-muted">No parsed sections available.</small></div>`;
+                }
+
+                html += `
+                        </div>
+                        <div class="mt-2 text-end">
+                            <button class="btn btn-sm btn-outline-info" onclick="previewDoc(${doc.id})"><i class="fa-solid fa-eye me-1"></i>View Full Sections</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        } catch (e) {
+            container.innerHTML = `<div class="alert alert-danger">Failed to load phase documents: ${e.message}</div>`;
+        }
+    }
+
+    async function submitDocument() {
+        const fileInput = document.getElementById('uploadFile');
+        if (!fileInput.files[0]) {
+            alert('Please select a file to upload.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('appCode', document.getElementById('uploadAppCode').value);
+        formData.append('docIdCode', document.getElementById('uploadDocIdCode').value);
+        formData.append('versionNum', document.getElementById('uploadVersion').value);
+        formData.append('docCode', document.getElementById('uploadDocCode').value);
+        formData.append('description', document.getElementById('uploadDescription').value);
+        formData.append('makerUsername', currentUser.username);
+        formData.append('file', fileInput.files[0]);
+
+        try {
+            const res = await fetch('/api/documents/submit', {
+                method: 'POST',
+                body: formData
+            });
+            if (res.ok) {
+                alert('Document submitted successfully!');
+                showTab('makerCheckerTab');
+            } else {
+                const err = await res.json();
+                alert('Submission failed: ' + (err.error || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Error submitting document: ' + e.message);
+        }
+    }
+
+    async function loadMakerCheckerTable() {
+        const tbody = document.getElementById('makerCheckerTableBody');
+        try {
+            const res = await fetch('/api/documents');
+            const docs = await res.json();
+
+            tbody.innerHTML = docs.map(doc => `
+                <tr>
+                    <td>${doc.id}</td>
+                    <td><strong>${doc.appCode}</strong></td>
+                    <td><span class="badge bg-secondary">${doc.docIdCode}</span></td>
+                    <td>${doc.deliverableTitle}</td>
+                    <td><span class="badge bg-${getStatusBadgeColor(doc.status)}">${doc.status}</span></td>
+                    <td>${doc.makerUsername}</td>
+                    <td>${doc.checkerUsername || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info me-1" onclick="previewDoc(${doc.id})"><i class="fa-solid fa-eye"></i> View</button>
+                        ${doc.status === 'SUBMITTED_PENDING_APPROVAL' ? `
+                            <button class="btn btn-sm btn-success me-1" onclick="approveDoc(${doc.id})"><i class="fa-solid fa-check"></i> Approve</button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectDoc(${doc.id})"><i class="fa-solid fa-xmark"></i> Reject</button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {
+            tbody.innerHTML = `<tr><td colspan="8" class="text-danger">Failed to load data.</td></tr>`;
+        }
+    }
+
+    async function approveDoc(id) {
+        const comments = prompt("Enter approval comments:");
+        if (comments === null) return;
+
+        try {
+            const res = await fetch(`/api/documents/${id}/approve?checkerUsername=${currentUser.username}&comments=${encodeURIComponent(comments)}`, { method: 'POST' });
+            if (res.ok) {
+                alert('Document Approved!');
+                loadMakerCheckerTable();
+            }
+        } catch (e) { alert('Approval failed: ' + e.message); }
+    }
+
+    async function rejectDoc(id) {
+        const comments = prompt("Enter rejection reason:");
+        if (comments === null) return;
+
+        try {
+            const res = await fetch(`/api/documents/${id}/reject?checkerUsername=${currentUser.username}&comments=${encodeURIComponent(comments)}`, { method: 'POST' });
+            if (res.ok) {
+                alert('Document Rejected!');
+                loadMakerCheckerTable();
+            }
+        } catch (e) { alert('Rejection failed: ' + e.message); }
+    }
+
+    async function previewDoc(id) {
+        try {
+            const res = await fetch('/api/documents/' + id);
+            const doc = await res.json();
+
+            document.getElementById('previewModalTitle').innerText = `${doc.docIdCode}: ${doc.deliverableTitle} (${doc.appCode})`;
+
+            let html = `
+                <p><strong>Description:</strong> ${doc.description || 'N/A'}</p>
+                <p><strong>Maker:</strong> ${doc.makerUsername} | <strong>Checker:</strong> ${doc.checkerUsername || 'Pending'}</p>
+                <hr>
+                <h6>Parsed Sections Frame View:</h6>
+            `;
+
+            if (doc.sections && doc.sections.length > 0) {
+                doc.sections.forEach(sec => {
+                    html += `
+                        <div class="section-frame">
+                            <h6 class="text-primary">${sec.sectionOrder}. ${sec.sectionTitle}</h6>
+                            <pre class="bg-light p-2 rounded small" style="white-space: pre-wrap;">${sec.sectionContent}</pre>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<p class="text-muted">No sections found.</p>';
+            }
+
+            document.getElementById('previewModalBody').innerHTML = html;
+            new bootstrap.Modal(document.getElementById('previewModal')).show();
+        } catch (e) { alert('Failed to fetch preview: ' + e.message); }
+    }
+
+    async function loadReports() {
+        const tbody = document.getElementById('onlineReportTableBody');
+        try {
+            const res = await fetch('/api/reports/online');
+            const docs = await res.json();
+
+            tbody.innerHTML = docs.map(doc => `
+                <tr>
+                    <td>${doc.id}</td>
+                    <td>${doc.appCode}</td>
+                    <td>${doc.docIdCode}</td>
+                    <td>${doc.phaseName}</td>
+                    <td>${doc.deliverableTitle}</td>
+                    <td><span class="badge bg-${getStatusBadgeColor(doc.status)}">${doc.status}</span></td>
+                    <td>${doc.makerUsername}</td>
+                    <td>${doc.checkerUsername || 'N/A'}</td>
+                    <td>${doc.uploadedAt ? doc.uploadedAt.replace('T', ' ').substring(0, 19) : ''}</td>
+                    <td>${doc.approvedAt ? doc.approvedAt.replace('T', ' ').substring(0, 19) : 'Pending'}</td>
+                </tr>
+            `).join('');
+        } catch (e) {
+            tbody.innerHTML = `<tr><td colspan="10" class="text-danger">Failed to load reports.</td></tr>`;
+        }
+    }
+
+    async function loadRagDocOptions() {
+        const select = document.getElementById('ragDocumentSelect');
+        try {
+            const res = await fetch('/api/documents');
+            const docs = await res.json();
+            select.innerHTML = '<option value="">-- Choose Document --</option>' +
+                docs.map(d => `<option value="${d.id}">${d.docIdCode}: ${d.deliverableTitle}</option>`).join('');
+        } catch (e) {}
+    }
+
+    async function runRagRecommendation() {
+        const docId = document.getElementById('ragDocumentSelect').value;
+        const card = document.getElementById('ragResultsCard');
+        if (!docId) return;
+
+        card.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><p class="mt-2">Orchestrating AI Agents (Processor -> Drafter -> Reviewer -> Log Auditor)...</p></div>';
+
+        try {
+            const res = await fetch('/api/rag/recommendations/' + docId);
+            const data = await res.json();
+
+            card.innerHTML = `
+                <h5><i class="fa-solid fa-robot text-primary me-2"></i>AI Recommendations for: ${data.deliverableTitle}</h5>
+                <p class="small text-muted">Document ID Code: <strong>${data.docIdCode}</strong> | Agent Status: <span class="badge bg-success">${data.approvalStatus}</span></p>
+
+                <div class="mb-3">
+                    <span class="badge agent-badge">Agent 1: ProcessorAgent</span>
+                    <div class="p-2 bg-light rounded mt-1 small">${data.processorSummary}</div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="badge agent-badge">Agent 2: DrafterAgent</span>
+                    <ul class="list-group list-group-flush mt-1 small">
+                        ${data.recommendations.map(r => `<li class="list-group-content list-group-item"><i class="fa-solid fa-lightbulb text-warning me-2"></i>${r}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="mb-3">
+                    <span class="badge agent-badge">Agent 3: ReviewerAgent (Hard Gates)</span>
+                    <div class="table-responsive mt-1">
+                        <table class="table table-sm table-bordered small">
+                            <thead class="table-dark"><tr><th>Hard Gate</th><th>Passed</th><th>Sign-off</th></tr></thead>
+                            <tbody>
+                                ${data.hardGates.map(g => `<tr><td>${g.gate}</td><td><span class="badge bg-success">PASSED</span></td><td>${g.signoff}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <span class="badge agent-badge">Agent 4: LogReviewerAgent</span>
+                    <div class="p-2 bg-light rounded mt-1 small text-success">
+                        <i class="fa-solid fa-shield-check me-1"></i>${data.logAudit.auditSummary} (${data.logAudit.logsAnalyzed} execution logs audited)
+                    </div>
+                </div>
+            `;
+        } catch (e) {
+            card.innerHTML = `<div class="alert alert-danger">Error running RAG evaluation: ${e.message}</div>`;
+        }
+    }
+
+    async function loadAdminUsers() {
+        const tbody = document.getElementById('adminUsersTableBody');
+        try {
+            const res = await fetch('/api/admin/users');
+            const users = await res.json();
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td><strong>${u.username}</strong></td>
+                    <td>${u.role}</td>
+                    <td><span class="badge bg-${u.accountNonLocked ? 'success' : 'danger'}">${u.accountNonLocked ? 'Active' : 'Locked'}</span></td>
+                    <td>
+                        ${u.accountNonLocked ? `
+                            <button class="btn btn-xs btn-outline-danger" onclick="lockUser(${u.id})">Lock</button>
+                        ` : `
+                            <button class="btn btn-xs btn-outline-success" onclick="unlockUser(${u.id})">Unlock</button>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {}
+    }
+
+    async function lockUser(id) {
+        await fetch(`/api/admin/users/${id}/lock`, { method: 'PUT' });
+        loadAdminUsers();
+    }
+
+    async function unlockUser(id) {
+        await fetch(`/api/admin/users/${id}/unlock`, { method: 'PUT' });
+        loadAdminUsers();
+    }
+
+    async function loadAuthConfig() {
+        try {
+            const res = await fetch('/api/auth/config');
+            const cfg = await res.json();
+            document.getElementById('toggleLdap').checked = cfg.ldapEnabled;
+            document.getElementById('toggleSms').checked = cfg.smsEnabled;
+            document.getElementById('toggleEmail').checked = cfg.emailEnabled;
+            document.getElementById('toggleApprover').checked = cfg.approverNotificationEnabled;
+        } catch (e) {}
+    }
+
+    async function updateSystemConfig() {
+        const payload = {
+            ldapEnabled: document.getElementById('toggleLdap').checked,
+            smsEnabled: document.getElementById('toggleSms').checked,
+            emailEnabled: document.getElementById('toggleEmail').checked,
+            approverNotificationEnabled: document.getElementById('toggleApprover').checked
+        };
+        await fetch('/api/auth/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+    }
+
+    function getStatusBadgeColor(status) {
+        if (status === 'APPROVED') return 'success';
+        if (status === 'REJECTED') return 'danger';
+        if (status === 'SUBMITTED_PENDING_APPROVAL') return 'warning';
+        return 'secondary';
+    }
+</script>
+</body>
+</html>
