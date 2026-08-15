@@ -76,13 +76,13 @@
 
                 <!-- Phase Pills -->
                 <ul class="nav nav-pills mb-3" id="phasePills">
-                    <li class="nav-item"><button class="nav-link active" onclick="loadPhase(1)">Phase 1 (P101)</button></li>
-                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(2)">Phase 2 (P201..204)</button></li>
-                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(3)">Phase 3 (P301..304)</button></li>
-                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(4)">Phase 4 (P401..402)</button></li>
-                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(5)">Phase 5 (P501..503)</button></li>
-                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(6)">Phase 6 (P601..603)</button></li>
-                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(7)">Phase 7 (P701..702)</button></li>
+                    <li class="nav-item"><button class="nav-link active" onclick="loadPhase(1, this)">Phase 1 (P101)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(2, this)">Phase 2 (P201..204)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(3, this)">Phase 3 (P301..304)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(4, this)">Phase 4 (P401..402)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(5, this)">Phase 5 (P501..503)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(6, this)">Phase 6 (P601..603)</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="loadPhase(7, this)">Phase 7 (P701..702)</button></li>
                 </ul>
 
                 <div id="phaseDocumentsList">
@@ -408,8 +408,14 @@
         }
     }
 
-    async function loadPhase(phaseNum) {
+    async function loadPhase(phaseNum, element) {
         currentPhase = phaseNum;
+
+        if (element) {
+            document.querySelectorAll('#phasePills .nav-link').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
         const container = document.getElementById('phaseDocumentsList');
         container.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Loading Phase ' + phaseNum + ' deliverables...</div>';
 

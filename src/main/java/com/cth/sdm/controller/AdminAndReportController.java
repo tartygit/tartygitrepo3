@@ -68,10 +68,10 @@ public class AdminAndReportController {
             @RequestParam("uploadedBy") String uploadedBy,
             @RequestParam("file") MultipartFile file
     ) throws Exception {
-        File uploadDir = new File("./templates");
+        File uploadDir = new File("./templates").getAbsoluteFile();
         if (!uploadDir.exists()) uploadDir.mkdirs();
 
-        File saved = new File(uploadDir, System.currentTimeMillis() + "_" + file.getOriginalFilename());
+        File saved = new File(uploadDir, System.currentTimeMillis() + "_" + file.getOriginalFilename()).getAbsoluteFile();
         file.transferTo(saved);
 
         DocumentTemplate template = DocumentTemplate.builder()

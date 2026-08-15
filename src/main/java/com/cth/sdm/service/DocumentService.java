@@ -98,10 +98,10 @@ public class DocumentService {
                 .uploadedAt(LocalDateTime.now())
                 .build();
 
-        // Save file locally
-        File uploadDir = new File("./uploads");
+        // Save file locally using absolute path
+        File uploadDir = new File("./uploads").getAbsoluteFile();
         if (!uploadDir.exists()) uploadDir.mkdirs();
-        File savedFile = new File(uploadDir, System.currentTimeMillis() + "_" + file.getOriginalFilename());
+        File savedFile = new File(uploadDir, System.currentTimeMillis() + "_" + file.getOriginalFilename()).getAbsoluteFile();
         file.transferTo(savedFile);
         header.setFilePath(savedFile.getAbsolutePath());
 
