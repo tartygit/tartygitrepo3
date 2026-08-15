@@ -4,12 +4,20 @@ import com.cth.sdm.entity.User;
 import com.cth.sdm.repository.UserRepository;
 import com.cth.sdm.service.SystemSettingService;
 import com.cth.sdm.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -23,7 +31,7 @@ public class AuthController {
     private final SystemSettingService settingService;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest req) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest req, HttpServletRequest request) {
         boolean ldapEnabled = settingService.getBooleanSetting("AUTH_LDAP_ENABLED", false);
         if (ldapEnabled) {
             // LDAP simulated check
@@ -45,6 +53,19 @@ public class AuthController {
                     }
                     u.setFailedAttempts(0);
                     userRepository.save(u);
+
+                    // Set Spring Security Context & Session
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                            u.getUsername(),
+                            null,
+                            List.of(new SimpleGrantedAuthority(u.getRole()))
+                    );
+                    SecurityContext sc = SecurityContextHolder.getContext();
+                    sc.setAuthentication(authToken);
+
+                    HttpSession session = request.getSession(true);
+                    session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, sc);
+
                     return ResponseEntity.ok(Map.of(
                             "username", u.getUsername(),
                             "fullName", u.getFullName(),

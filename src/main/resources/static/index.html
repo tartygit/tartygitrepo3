@@ -38,22 +38,22 @@
             <div class="p-3 fs-6 fw-bold text-uppercase text-secondary border-bottom border-secondary">Navigation</div>
             <ul class="nav flex-column mt-2">
                 <li class="nav-item">
-                    <a class="nav-link active" href="#" onclick="showTab('phasesTab')"><i class="fa-solid fa-layer-group me-2"></i>SDM 7 Phases</a>
+                    <a class="nav-link active" href="#" onclick="showTab('phasesTab', this)"><i class="fa-solid fa-layer-group me-2"></i>SDM 7 Phases</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" onclick="showTab('uploadTab')"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Submit Document</a>
+                    <a class="nav-link" href="#" onclick="showTab('uploadTab', this)"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Submit Document</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" onclick="showTab('makerCheckerTab')"><i class="fa-solid fa-clipboard-check me-2"></i>Maker & Checker Flow</a>
+                    <a class="nav-link" href="#" onclick="showTab('makerCheckerTab', this)"><i class="fa-solid fa-clipboard-check me-2"></i>Maker & Checker Flow</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" onclick="showTab('reportsTab')"><i class="fa-solid fa-chart-column me-2"></i>Online / PDF Reports</a>
+                    <a class="nav-link" href="#" onclick="showTab('reportsTab', this)"><i class="fa-solid fa-chart-column me-2"></i>Online / PDF Reports</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" onclick="showTab('ragTab')"><i class="fa-solid fa-brain me-2"></i>AI RAG & Recommendations</a>
+                    <a class="nav-link" href="#" onclick="showTab('ragTab', this)"><i class="fa-solid fa-brain me-2"></i>AI RAG & Recommendations</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-warning" href="#" onclick="showTab('adminTab')"><i class="fa-solid fa-user-gear me-2"></i>Admin Panel</a>
+                    <a class="nav-link text-warning" href="#" onclick="showTab('adminTab', this)"><i class="fa-solid fa-user-gear me-2"></i>Admin Panel</a>
                 </li>
                 <li class="nav-item mt-3">
                     <a class="nav-link text-info" href="/swagger-ui.html" target="_blank"><i class="fa-solid fa-code me-2"></i>Swagger API Docs</a>
@@ -367,11 +367,15 @@
         loadRagDocOptions();
     });
 
-    function showTab(tabId) {
+    function showTab(tabId, element) {
         document.querySelectorAll('.tab-content-item').forEach(el => el.classList.add('d-none'));
-        document.getElementById(tabId).classList.remove('d-none');
+        const target = document.getElementById(tabId);
+        if (target) target.classList.remove('d-none');
+
         document.querySelectorAll('.sidebar .nav-link').forEach(el => el.classList.remove('active'));
-        event.currentTarget.classList.add('active');
+        if (element) {
+            element.classList.add('active');
+        }
 
         if (tabId === 'makerCheckerTab') loadMakerCheckerTable();
         if (tabId === 'reportsTab') loadReports();
